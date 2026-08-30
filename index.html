@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aditya — Full-Stack &amp; Real-Time Systems Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A120D;
+    --bg-alt:#0E1912;
+    --panel:#122019;
+    --panel-2:#0F1B15;
+    --copper:#C9962C;
+    --copper-bright:#EFC15B;
+    --cyan:#5CEFD3;
+    --text:#E9F2EB;
+    --text-dim:#8EA398;
+    --text-dimmer:#5C6E64;
+    --line:rgba(201,150,44,0.16);
+    --line-bright:rgba(201,150,44,0.4);
+    --radius:2px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--copper);color:#0A120D;}
+
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .display{font-family:'Space Grotesk',sans-serif;}
+
+  /* --- background circuit texture --- */
+  .grain{
+    position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0.035;
+    background-image:radial-gradient(circle at 1px 1px, #fff 1px, transparent 0);
+    background-size:3px 3px;
+  }
+
+  /* --- nav --- */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 5vw;
+    background:linear-gradient(to bottom, rgba(10,18,13,0.9), transparent);
+    backdrop-filter:blur(2px);
+  }
+  .logo{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;letter-spacing:0.08em;
+    color:var(--text);
+    display:flex;align-items:center;gap:8px;
+  }
+  .logo .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:blink 2.4s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.25;}}
+  nav ul{list-style:none;display:flex;gap:38px;}
+  nav a{
+    color:var(--text-dim);text-decoration:none;font-size:13px;
+    font-family:'IBM Plex Mono',monospace;letter-spacing:0.04em;
+    position:relative;transition:color 0.25s;
+  }
+  nav a::after{
+    content:'';position:absolute;left:0;bottom:-6px;width:0;height:1px;
+    background:var(--copper-bright);transition:width 0.25s;
+  }
+  nav a:hover{color:var(--text);}
+  nav a:hover::after{width:100%;}
+  .nav-toggle{display:none;}
+
+  /* --- hero --- */
+  #hero{
+    position:relative;
+    height:100vh;
+    width:100%;
+    overflow:hidden;
+  }
+  #hero canvas{position:absolute;inset:0;display:block;}
+  .hero-overlay{
+    position:relative;z-index:5;
+    height:100%;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:0 5vw;
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;letter-spacing:0.22em;color:var(--cyan);
+    text-transform:uppercase;margin-bottom:22px;
+    opacity:0;animation:fadeUp 0.9s 0.2s forwards;
+  }
+  .eyebrow::before{content:'// ';color:var(--text-dimmer);}
+  h1.hero-name{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:clamp(52px, 9vw, 128px);
+    line-height:0.95;
+    letter-spacing:-0.02em;
+    color:var(--text);
+    opacity:0;animation:fadeUp 0.9s 0.35s forwards;
+  }
+  .hero-role{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:500;
+    font-size:clamp(18px, 2.6vw, 30px);
+    color:var(--copper-bright);
+    margin-top:18px;
+    opacity:0;animation:fadeUp 0.9s 0.5s forwards;
+  }
+  .hero-desc{
+    max-width:520px;
+    color:var(--text-dim);
+    font-size:15.5px;line-height:1.7;
+    margin-top:22px;
+    opacity:0;animation:fadeUp 0.9s 0.65s forwards;
+  }
+  .hero-cta{
+    margin-top:38px;display:flex;gap:16px;align-items:center;
+    pointer-events:all;
+    opacity:0;animation:fadeUp 0.9s 0.8s forwards;
+  }
+  .btn{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:0.03em;
+    padding:13px 26px;border-radius:var(--radius);
+    text-decoration:none;transition:all 0.25s;display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-primary{
+    background:var(--copper);color:#0A120D;font-weight:600;
+    border:1px solid var(--copper);
+  }
+  .btn-primary:hover{background:var(--copper-bright);border-color:var(--copper-bright);transform:translateY(-1px);}
+  .btn-ghost{
+    color:var(--text);border:1px solid var(--line-bright);
+  }
+  .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+
+  .scroll-cue{
+    position:absolute;bottom:34px;left:5vw;z-index:5;
+    display:flex;align-items:center;gap:10px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dimmer);
+    letter-spacing:0.1em;
+  }
+  .scroll-cue .bar{width:1px;height:34px;background:var(--line-bright);position:relative;overflow:hidden;}
+  .scroll-cue .bar::after{
+    content:'';position:absolute;top:-100%;left:0;width:100%;height:100%;
+    background:var(--cyan);animation:scrollmove 1.8s infinite;
+  }
+  @keyframes scrollmove{0%{top:-100%;}100%{top:100%;}}
+
+  section{position:relative;z-index:2;padding:120px 5vw;}
+  .section-head{margin-bottom:64px;max-width:640px;}
+  .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--copper-bright);
+    letter-spacing:0.18em;text-transform:uppercase;margin-bottom:14px;display:block;
+  }
+  .tag::before{content:'§ ';color:var(--text-dimmer);}
+  h2{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;
+    font-size:clamp(30px,4vw,48px);letter-spacing:-0.01em;line-height:1.1;
+  }
+  .lede{color:var(--text-dim);font-size:16px;line-height:1.8;margin-top:18px;max-width:600px;}
+
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity 0.8s ease, transform 0.8s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* --- about --- */
+  #about .about-grid{
+    display:grid;grid-template-columns:1.1fr 0.9fr;gap:70px;align-items:start;
+  }
+  .about-body p{color:var(--text-dim);font-size:16px;line-height:1.85;margin-bottom:20px;}
+  .about-body strong{color:var(--text);font-weight:500;}
+  .stat-rail{
+    display:grid;grid-template-columns:1fr 1fr;gap:1px;
+    background:var(--line);border:1px solid var(--line);
+  }
+  .stat-cell{background:var(--panel-2);padding:26px 22px;}
+  .stat-num{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:34px;color:var(--cyan);
+  }
+  .stat-label{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-dim);margin-top:8px;letter-spacing:0.02em;line-height:1.5;}
+
+  /* --- skills --- */
+  #skills{background:var(--bg-alt);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .skill-groups{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .skill-group{background:var(--bg-alt);padding:30px 26px;}
+  .skill-group h3{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--copper-bright);
+    text-transform:uppercase;letter-spacing:0.12em;margin-bottom:18px;
+  }
+  .chip-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--text);
+    border:1px solid var(--line-bright);padding:7px 12px;border-radius:var(--radius);
+    background:var(--panel);transition:all 0.2s;position:relative;
+  }
+  .chip:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px);}
+
+  /* --- projects --- */
+  .project-list{display:flex;flex-direction:column;gap:26px;}
+  .card{
+    position:relative;background:var(--panel);border:1px solid var(--line);
+    border-radius:6px;padding:38px 40px;
+    transition:border-color 0.3s, transform 0.1s;
+    transform-style:preserve-3d;will-change:transform;
+  }
+  .card:hover{border-color:var(--line-bright);}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;}
+  .card-index{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dimmer);}
+  .card h3{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;margin-top:8px;color:var(--text);
+  }
+  .card-dates{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);margin-top:6px;}
+  .card-link{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--cyan);text-decoration:none;
+    border:1px solid rgba(92,239,211,0.35);padding:9px 16px;border-radius:var(--radius);white-space:nowrap;
+    transition:all 0.2s;
+  }
+  .card-link:hover{background:rgba(92,239,211,0.1);border-color:var(--cyan);}
+  .card ul{margin-top:22px;padding-left:0;list-style:none;}
+  .card li{
+    color:var(--text-dim);font-size:14.5px;line-height:1.75;padding-left:20px;position:relative;margin-bottom:9px;
+  }
+  .card li::before{content:'▸';position:absolute;left:0;color:var(--copper);}
+  .stack-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;}
+  .stack-tag{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);
+    border:1px solid var(--line);padding:5px 10px;border-radius:var(--radius);
+  }
+
+  /* --- path (education + training + certs) --- */
+  #path{background:var(--bg-alt);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .timeline{position:relative;padding-left:34px;}
+  .timeline::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--line-bright);}
+  .t-item{position:relative;padding-bottom:44px;}
+  .t-item:last-child{padding-bottom:0;}
+  .t-item::before{
+    content:'';position:absolute;left:-34px;top:4px;width:11px;height:11px;border-radius:50%;
+    background:var(--bg-alt);border:2px solid var(--copper);
+  }
+  .t-item.active::before{border-color:var(--cyan);box-shadow:0 0 10px rgba(92,239,211,0.6);}
+  .t-date{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-dimmer);letter-spacing:0.05em;}
+  .t-title{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:600;margin-top:6px;color:var(--text);}
+  .t-sub{font-size:13.5px;color:var(--copper-bright);margin-top:3px;font-family:'IBM Plex Mono',monospace;}
+  .t-desc{color:var(--text-dim);font-size:14.5px;line-height:1.7;margin-top:10px;max-width:560px;}
+
+  .cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px;}
+  .cert-card{
+    border:1px solid var(--line);background:var(--panel-2);padding:22px;border-radius:4px;
+    transition:border-color 0.25s;
+  }
+  .cert-card:hover{border-color:var(--copper);}
+  .cert-card .mono{font-size:11px;color:var(--text-dimmer);letter-spacing:0.05em;}
+  .cert-card h4{font-family:'Space Grotesk',sans-serif;font-size:15.5px;font-weight:600;margin-top:10px;line-height:1.4;color:var(--text);}
+
+  /* --- achievements --- */
+  .ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:0;}
+  .ach-cell{background:var(--panel-2);padding:44px 34px;text-align:left;}
+  .ach-num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;color:var(--copper-bright);line-height:1;}
+  .ach-text{color:var(--text-dim);font-size:14px;margin-top:14px;line-height:1.6;}
+
+  /* --- education --- */
+  .edu-row{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px;}
+  .edu-row:first-child{border-top:1px solid var(--line);}
+  .edu-school{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:var(--text);}
+  .edu-loc{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dimmer);margin-top:4px;}
+  .edu-meta{text-align:right;}
+  .edu-score{font-family:'IBM Plex Mono',monospace;color:var(--cyan);font-size:14px;}
+  .edu-date{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dimmer);margin-top:4px;}
+
+  /* --- contact --- */
+  #contact{text-align:left;position:relative;}
+  .contact-inner{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:40px;}
+  .contact-links{display:flex;flex-direction:column;gap:14px;}
+  .contact-links a{
+    font-family:'IBM Plex Mono',monospace;color:var(--text-dim);text-decoration:none;font-size:14.5px;
+    display:flex;align-items:center;gap:10px;transition:color 0.2s;
+  }
+  .contact-links a:hover{color:var(--cyan);}
+  .contact-links a .arrow{color:var(--copper);transition:transform 0.2s;}
+  .contact-links a:hover .arrow{transform:translateX(4px);}
+  footer{
+    border-top:1px solid var(--line);padding:26px 5vw;
+    display:flex;justify-content:space-between;color:var(--text-dimmer);
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;flex-wrap:wrap;gap:10px;
+  }
+
+  @media (max-width:900px){
+    nav ul{display:none;}
+    #about .about-grid{grid-template-columns:1fr;gap:40px;}
+    .skill-groups{grid-template-columns:1fr 1fr;}
+    .cert-grid{grid-template-columns:1fr;}
+    .ach-grid{grid-template-columns:1fr;}
+    .card{padding:28px 24px;}
+    section{padding:80px 6vw;}
+  }
+  @media (max-width:600px){
+    .skill-groups{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<nav>
+  <div class="logo"><span class="dot"></span>ADITYA<span class="mono" style="color:var(--text-dimmer)">.dev</span></div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Stack</a></li>
+    <li><a href="#projects">Work</a></li>
+    <li><a href="#path">Path</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <canvas id="net-canvas"></canvas>
+  <div class="hero-overlay">
+    <span class="eyebrow">Full-stack developer / real-time systems</span>
+    <h1 class="hero-name">ADITYA</h1>
+    <div class="hero-role">Building software that talks to itself, in real time.</div>
+    <p class="hero-desc">
+      B.Tech Computer Science student engineering low-latency, multi-user
+      systems — video classrooms, live collaboration, and secure course
+      platforms — with the MERN stack and WebSockets at the core.
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#projects">View the work</a>
+      <a class="btn btn-ghost" href="mailto:adityariyanshi@gmail.com">Get in touch</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="bar"></div>SCROLL</div>
+</section>
+
+<section id="about">
+  <div class="about-grid">
+    <div>
+      <span class="tag reveal">01 — About</span>
+      <h2 class="reveal">Connecting people through code, node by node.</h2>
+      <div class="about-body" style="margin-top:30px;">
+        <p class="reveal"><strong>Aditya</strong> is a Computer Science and Engineering undergraduate at
+        Lovely Professional University, currently holding a CGPA of 7.53. His
+        recent work centers on real-time, multi-user systems — a virtual
+        classroom built on WebRTC and Socket.io, a full-stack learning
+        management platform serving 100+ users, and a collaborative editor
+        that keeps documents in sync across sessions.</p>
+        <p class="reveal">Alongside engineering, he completed a summer training
+        in design thinking and Figma prototyping at LPU, taking a project
+        through the full empathize-to-test lifecycle and shipping a
+        20-plus screen interactive prototype — a rare pairing of backend
+        systems thinking and user-centered design.</p>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="stat-rail">
+        <div class="stat-cell"><div class="stat-num">200+</div><div class="stat-label">Programming problems solved</div></div>
+        <div class="stat-cell"><div class="stat-num">100</div><div class="stat-label">Day LeetCode streak badge</div></div>
+        <div class="stat-cell"><div class="stat-num">Top 10</div><div class="stat-label">Of 50+ teams, college hackathon</div></div>
+        <div class="stat-cell"><div class="stat-num">7.53</div><div class="stat-label">CGPA, B.Tech CSE</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-head">
+    <span class="tag reveal">02 — Stack</span>
+    <h2 class="reveal">The toolkit</h2>
+    <p class="lede reveal">Languages, frameworks and tools used across production-style projects and coursework.</p>
+  </div>
+  <div class="skill-groups reveal">
+    <div class="skill-group">
+      <h3>Languages</h3>
+      <div class="chip-list">
+        <span class="chip">Python</span><span class="chip">C</span><span class="chip">C++</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <h3>Web technologies</h3>
+      <div class="chip-list">
+        <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">React.js</span>
+        <span class="chip">Node.js</span><span class="chip">Express.js</span><span class="chip">Tailwind CSS</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <h3>Databases &amp; tools</h3>
+      <div class="chip-list">
+        <span class="chip">MySQL</span><span class="chip">MongoDB</span><span class="chip">Git</span><span class="chip">GitHub</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <h3>Working style</h3>
+      <div class="chip-list">
+        <span class="chip">Problem solving</span><span class="chip">Team collaboration</span>
+        <span class="chip">Time management</span><span class="chip">Adaptability</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-head">
+    <span class="tag reveal">03 — Work</span>
+    <h2 class="reveal">Selected projects</h2>
+    <p class="lede reveal">Three systems built around the same idea: multiple people, one shared state, no lag.</p>
+  </div>
+  <div class="project-list">
+
+    <div class="card reveal" data-tilt>
+      <div class="card-top">
+        <div>
+          <span class="card-index mono">P.01</span>
+          <h3>Virtual Classroom Platform</h3>
+          <div class="card-dates">Dec 2025 — Jan 2026</div>
+        </div>
+        <a class="card-link" href="https://github.com/gralt758-sketch" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </div>
+      <ul>
+        <li>Architected a real-time virtual classroom using WebRTC and Socket.io, supporting up to 10 concurrent users with low-latency audio/video communication per session.</li>
+        <li>Engineered an assignment workflow handling 30+ student submissions per course, including file uploads, deadline tracking, and instructor reviews.</li>
+        <li>Secured 20+ learning-content resources with role-based access control enforcing permissions across two user roles: students and instructors.</li>
+        <li>Developed dual dashboards for both roles, organizing classes, tasks, announcements and shared materials in one centralized platform.</li>
+      </ul>
+      <div class="stack-row">
+        <span class="stack-tag">MongoDB</span><span class="stack-tag">Express.js</span><span class="stack-tag">React.js</span>
+        <span class="stack-tag">Node.js</span><span class="stack-tag">WebRTC</span><span class="stack-tag">Tailwind CSS</span>
+      </div>
+    </div>
+
+    <div class="card reveal" data-tilt>
+      <div class="card-top">
+        <div>
+          <span class="card-index mono">P.02</span>
+          <h3>Learning Management System</h3>
+          <div class="card-dates">Sep 2025 — Oct 2025</div>
+        </div>
+        <a class="card-link" href="https://github.com/gralt758-sketch" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </div>
+      <ul>
+        <li>Built a scalable full-stack LMS supporting 100+ users and 10+ courses concurrently across platforms.</li>
+        <li>Integrated secure authentication using Clerk with two user roles and a robust session management architecture.</li>
+        <li>Validated Stripe payments by executing 50+ successful test transactions across multiple course checkout scenarios end-to-end.</li>
+        <li>Created 20+ REST APIs for users, courses, and enrollments using a Node.js and Express.js backend.</li>
+      </ul>
+      <div class="stack-row">
+        <span class="stack-tag">MongoDB</span><span class="stack-tag">Express.js</span><span class="stack-tag">React.js</span>
+        <span class="stack-tag">Node.js</span><span class="stack-tag">Clerk API</span><span class="stack-tag">Stripe API</span><span class="stack-tag">Tailwind CSS</span>
+      </div>
+    </div>
+
+    <div class="card reveal" data-tilt>
+      <div class="card-top">
+        <div>
+          <span class="card-index mono">P.03</span>
+          <h3>Collaborative Online Notepad</h3>
+          <div class="card-dates">Feb 2025 — Mar 2025</div>
+        </div>
+        <a class="card-link" href="https://github.com/gralt758-sketch" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </div>
+      <ul>
+        <li>Spearheaded a real-time collaborative editor enabling more than two users to edit the same document simultaneously without data conflicts.</li>
+        <li>Implemented real-time synchronization using Ratchet, achieving update latency under one second consistently across sessions.</li>
+        <li>Embedded secure authentication and persistent file storage, enabling reliable and uninterrupted sessions with data integrity.</li>
+        <li>Enhanced server-side logic and optimized MySQL queries, improving response times by approximately 30% for core system operations.</li>
+      </ul>
+      <div class="stack-row">
+        <span class="stack-tag">PHP</span><span class="stack-tag">MySQL</span><span class="stack-tag">HTML</span>
+        <span class="stack-tag">CSS</span><span class="stack-tag">JavaScript</span><span class="stack-tag">WebSocket (Ratchet)</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="path">
+  <div class="section-head">
+    <span class="tag reveal">04 — Path</span>
+    <h2 class="reveal">Training &amp; certification</h2>
+    <p class="lede reveal">Formal design training and self-directed learning alongside coursework.</p>
+  </div>
+
+  <div class="timeline">
+    <div class="t-item active reveal">
+      <div class="t-date">Jun 2025 — Jul 2025</div>
+      <div class="t-title">Think Design Prototype</div>
+      <div class="t-sub">Design Thinking Trainee &amp; UX Prototype Designer · Lovely Professional University (Certificate)</div>
+      <div class="t-desc">
+        Summer training in design thinking and Figma. Learned methodologies to
+        analyze real user problems and completed an end-to-end design project
+        covering empathize, define, ideate, prototype and test phases —
+        including detailed user research translated into actionable design
+        requirements and a 20+ screen high-fidelity interactive prototype
+        built for usability testing.
+      </div>
+    </div>
+  </div>
+
+  <div class="cert-grid">
+    <div class="cert-card reveal">
+      <div class="mono">AUG 2025 · UDEMY</div>
+      <h4>Master Generative AI and Generative AI Tools, including ChatGPT</h4>
+    </div>
+    <div class="cert-card reveal">
+      <div class="mono">SEP 2024 · COURSERA</div>
+      <h4>The Bits and Bytes of Computer Networking</h4>
+    </div>
+    <div class="cert-card reveal">
+      <div class="mono">MAY 2024 · COURSERA</div>
+      <h4>Software Development Processes and Methodologies</h4>
+    </div>
+  </div>
+</section>
+
+<section id="achievements">
+  <div class="section-head">
+    <span class="tag reveal">05 — Achievements</span>
+    <h2 class="reveal">Track record</h2>
+  </div>
+  <div class="ach-grid reveal">
+    <div class="ach-cell">
+      <div class="ach-num">200+</div>
+      <div class="ach-text">Programming problems solved across online coding platforms through regular practice.</div>
+    </div>
+    <div class="ach-cell">
+      <div class="ach-num">100</div>
+      <div class="ach-text">Days — earned the LeetCode 100 Days Badge for consistent daily problem solving.</div>
+    </div>
+    <div class="ach-cell">
+      <div class="ach-num">Top 10 / 50+</div>
+      <div class="ach-text">Ranked in the top 10 among 50+ teams at a college hackathon with an innovative web solution prototype.</div>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="section-head">
+    <span class="tag reveal">06 — Education</span>
+    <h2 class="reveal">Academic record</h2>
+  </div>
+  <div class="reveal">
+    <div class="edu-row">
+      <div>
+        <div class="edu-school">Lovely Professional University</div>
+        <div class="edu-loc">Bachelor of Technology — Computer Science and Engineering · Phagwara, Punjab</div>
+      </div>
+      <div class="edu-meta">
+        <div class="edu-score">CGPA 7.53</div>
+        <div class="edu-date">Aug 2025 — Present</div>
+      </div>
+    </div>
+    <div class="edu-row">
+      <div>
+        <div class="edu-school">Bakhishi's Springdales School</div>
+        <div class="edu-loc">Higher Secondary Education · Jaipur, Rajasthan</div>
+      </div>
+      <div class="edu-meta">
+        <div class="edu-score">97.1%</div>
+        <div class="edu-date">May 2022 — Mar 2024</div>
+      </div>
+    </div>
+    <div class="edu-row">
+      <div>
+        <div class="edu-school">Bakhishi's Springdales School</div>
+        <div class="edu-loc">Secondary Education · Jaipur, Rajasthan</div>
+      </div>
+      <div class="edu-meta">
+        <div class="edu-score">86%</div>
+        <div class="edu-date">Jun 2021 — Mar 2022</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-head" style="margin-bottom:48px;">
+    <span class="tag reveal">07 — Contact</span>
+    <h2 class="reveal">Let's build something that stays in sync.</h2>
+    <p class="lede reveal">Open to internships and collaborative full-stack work.</p>
+  </div>
+  <div class="contact-inner reveal">
+    <div class="contact-links">
+      <a href="mailto:adityariyanshi@gmail.com"><span class="arrow">→</span> adityariyanshi@gmail.com</a>
+      <a href="tel:+919911224364"><span class="arrow">→</span> +91 99112 24364</a>
+      <a href="https://www.linkedin.com/in/adii7520/" target="_blank" rel="noopener"><span class="arrow">→</span> linkedin.com/in/adii7520</a>
+      <a href="https://github.com/gralt758-sketch" target="_blank" rel="noopener"><span class="arrow">→</span> github.com/gralt758-sketch</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Aditya. Built with intent.</span>
+  <span>Delhi-serviced · Phagwara-based</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  // ---------- reveal on scroll ----------
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  }, {threshold:0.14});
+  revealEls.forEach(el=>io.observe(el));
+
+  // ---------- 3D tilt on project cards ----------
+  document.querySelectorAll('[data-tilt]').forEach(card=>{
+    card.addEventListener('mousemove', (e)=>{
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left)/r.width - 0.5;
+      const y = (e.clientY - r.top)/r.height - 0.5;
+      card.style.transform = `perspective(900px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*5).toFixed(2)}deg) translateZ(0)`;
+    });
+    card.addEventListener('mouseleave', ()=>{
+      card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+    });
+  });
+
+  // ---------- THREE.js hero network ----------
+  (function(){
+    const canvas = document.getElementById('net-canvas');
+    const heroEl = document.getElementById('hero');
+    let W = heroEl.clientWidth, H = heroEl.clientHeight;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(55, W/H, 0.1, 100);
+    camera.position.set(0, 0, 13);
+
+    const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(W, H);
+
+    // glow sprite texture
+    function makeGlowTexture(hex){
+      const size = 128;
+      const c = document.createElement('canvas'); c.width=c.height=size;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+      g.addColorStop(0, hex+'ff');
+      g.addColorStop(0.35, hex+'99');
+      g.addColorStop(1, hex+'00');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,size,size);
+      return new THREE.CanvasTexture(c);
+    }
+    const copperGlow = makeGlowTexture('#EFC15B');
+    const cyanGlow = makeGlowTexture('#5CEFD3');
+
+    // group holding the whole graph
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // generate node positions on a loose 3D lattice-ish spread
+    const NODE_COUNT = 22;
+    const nodes = [];
+    for(let i=0;i<NODE_COUNT;i++){
+      const radius = 4.2 + Math.random()*3.6;
+      const theta = Math.random()*Math.PI*2;
+      const phi = Math.acos((Math.random()*2)-1);
+      const x = radius*Math.sin(phi)*Math.cos(theta);
+      const y = radius*Math.sin(phi)*Math.sin(theta)*0.62;
+      const z = radius*Math.cos(phi)*0.85;
+      nodes.push(new THREE.Vector3(x,y,z));
+    }
+
+    // node points (glow sprites, varied size)
+    const nodeSprites = [];
+    nodes.forEach((pos, i)=>{
+      const isMain = i % 5 === 0;
+      const mat = new THREE.SpriteMaterial({
+        map: isMain ? cyanGlow : copperGlow,
+        transparent:true,
+        depthWrite:false,
+        blending:THREE.AdditiveBlending,
+        opacity: isMain ? 0.95 : 0.75
+      });
+      const sprite = new THREE.Sprite(mat);
+      const s = isMain ? 0.55 : 0.32 + Math.random()*0.18;
+      sprite.scale.set(s,s,s);
+      sprite.position.copy(pos);
+      group.add(sprite);
+      nodeSprites.push(sprite);
+    });
+
+    // build edges: connect each node to its 2 nearest neighbours
+    const edges = [];
+    for(let i=0;i<nodes.length;i++){
+      const dists = [];
+      for(let j=0;j<nodes.length;j++){
+        if(i===j) continue;
+        dists.push({j, d: nodes[i].distanceTo(nodes[j])});
+      }
+      dists.sort((a,b)=>a.d-b.d);
+      const linkCount = 1 + Math.floor(Math.random()*2);
+      for(let k=0;k<linkCount;k++){
+        const j = dists[k].j;
+        const key = i<j ? i+'-'+j : j+'-'+i;
+        if(!edges.find(e=>e.key===key)){
+          edges.push({key, a:i, b:j});
+        }
+      }
+    }
+
+    // edge lines
+    const lineGeo = new THREE.BufferGeometry();
+    const linePositions = new Float32Array(edges.length*6);
+    edges.forEach((e,idx)=>{
+      linePositions[idx*6+0]=nodes[e.a].x; linePositions[idx*6+1]=nodes[e.a].y; linePositions[idx*6+2]=nodes[e.a].z;
+      linePositions[idx*6+3]=nodes[e.b].x; linePositions[idx*6+4]=nodes[e.b].y; linePositions[idx*6+5]=nodes[e.b].z;
+    });
+    lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions,3));
+    const lineMat = new THREE.LineBasicMaterial({color:0xC9962C, transparent:true, opacity:0.22});
+    const lineSegments = new THREE.LineSegments(lineGeo, lineMat);
+    group.add(lineSegments);
+
+    // traveling pulses along a subset of edges
+    const PULSE_COUNT = 9;
+    const pulses = [];
+    for(let i=0;i<PULSE_COUNT;i++){
+      const edge = edges[Math.floor(Math.random()*edges.length)];
+      const mat = new THREE.SpriteMaterial({map:cyanGlow, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0.9});
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(0.22,0.22,0.22);
+      group.add(sprite);
+      pulses.push({sprite, edge, t: Math.random(), speed: 0.15+Math.random()*0.25});
+    }
+
+    // ambient faint dust particles
+    const dustGeo = new THREE.BufferGeometry();
+    const DUST = 160;
+    const dustPos = new Float32Array(DUST*3);
+    for(let i=0;i<DUST;i++){
+      dustPos[i*3]=(Math.random()-0.5)*22;
+      dustPos[i*3+1]=(Math.random()-0.5)*14;
+      dustPos[i*3+2]=(Math.random()-0.5)*18;
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos,3));
+    const dustMat = new THREE.PointsMaterial({color:0x2E4A3A, size:0.05, transparent:true, opacity:0.5});
+    const dust = new THREE.Points(dustGeo, dustMat);
+    scene.add(dust);
+
+    let mouseX = 0, mouseY = 0;
+    window.addEventListener('mousemove', (e)=>{
+      mouseX = (e.clientX / window.innerWidth) - 0.5;
+      mouseY = (e.clientY / window.innerHeight) - 0.5;
+    });
+
+    const clock = new THREE.Clock();
+    function animate(){
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+
+      group.rotation.y += dt*0.045;
+      group.rotation.x = Math.sin(elapsed*0.08)*0.08;
+
+      camera.position.x += (mouseX*2.4 - camera.position.x)*0.03;
+      camera.position.y += (-mouseY*1.6 - camera.position.y)*0.03;
+      camera.lookAt(0,0,0);
+
+      nodeSprites.forEach((s, i)=>{
+        s.material.opacity = 0.55 + Math.sin(elapsed*1.4 + i)*0.25;
+      });
+
+      pulses.forEach(p=>{
+        p.t += dt*p.speed;
+        if(p.t>1){ p.t = 0; p.edge = edges[Math.floor(Math.random()*edges.length)]; }
+        const a = nodes[p.edge.a], b = nodes[p.edge.b];
+        p.sprite.position.lerpVectors(a,b,p.t);
+      });
+
+      dust.rotation.y += dt*0.01;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', ()=>{
+      W = heroEl.clientWidth; H = heroEl.clientHeight;
+      camera.aspect = W/H;
+      camera.updateProjectionMatrix();
+      renderer.setSize(W,H);
+    });
+  })();
+</script>
+
+</body>
+</html>
